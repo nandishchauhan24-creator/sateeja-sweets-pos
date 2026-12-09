@@ -1,19 +1,23 @@
-SATEEJA SWEETS POS — STARTER BUILD
+SATEEJA SWEETS POS — BUILD 2
 
-Files:
-- index.html: complete browser-based POS app.
+Includes:
+- Billing dashboard with product cards, category filters and search by name/code.
+- Barcode scanner keyboard input support: scan a code into the search box and press Enter to open that product's weight billing dialog.
+- Product management: add/edit/delete products, categories, prices per KG, manual or automatic unique SW codes.
+- Two-way calculator: enter grams/kg or customer amount; the other value is calculated.
+- Cart, discount, payment method, invoice generation and browser print dialog.
+- Sales dashboard with daily/monthly sales, bill counts, bill history, reprint and CSV exports.
+- Settings for shop contact details, optional GST and receipt width.
+- Footer/receipt credit: Built by Nandish Softwares Solutions.
 
-Run locally:
-1. Extract the ZIP.
-2. Open index.html in Chrome/Edge.
-3. Use Products to add/edit/delete products. Each product needs a unique code and a rate per KG.
-4. On the Billing page, click ADD to enter weight in grams, or click ₹ to enter the customer's amount. The app calculates the other value.
-5. Generate Bill & Print to save the sale and open the browser print dialog.
-6. Sales page shows daily/monthly totals, bill history, reprint, and CSV export.
+RUN:
+1. Extract ZIP.
+2. Open index.html in Chrome or Edge.
+3. Add actual products and rates in Products. Demo products/prices are placeholders.
+4. Use Billing to create invoices.
 
-Important notes:
-- This starter build stores data in the current browser's local storage. It works immediately on one device.
-- The Firebase settings panel currently saves configuration fields only; it does NOT yet synchronize data between devices. A Firebase project and secure authentication/Firestore integration are required before multi-device deployment.
-- Print layout is browser-based and should be tested with the exact 58mm/80mm printer and driver. Choose the printer's paper size in the print dialog.
-- GST is disabled by default. Set it in Settings only after confirming the correct tax treatment for the shop.
-- Sample products/prices are illustrative placeholders; replace them with the shop's actual menu and prices.
+IMPORTANT LIMITATIONS:
+- This build stores data in the browser's local storage on one device/browser. It is not yet connected to Firebase and does not sync between devices.
+- Printing uses the browser print dialog. Test with the shop's actual 58mm/80mm printer and driver.
+- GST is optional and disabled by default. Configure only after confirming the shop's applicable tax treatment.
+- No login or Admin PIN is included, as requested. Anyone with access to the POS can manage products and settings.
