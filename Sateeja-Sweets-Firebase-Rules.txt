@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Replace the placeholder with the UID of the ONE shared shop login
+    // shown in Firebase Console > Authentication > Users.
+    function isShopUser() {
+      return request.auth != null
+        && request.auth.uid == "PASTE_AUTH_USER_UID_HERE";
+    }
+
+    match /shops/sateeja-sweets-pos/config/{docId} {
+      allow read, write: if isShopUser() && docId == "main";
+    }
+
+    match /shops/sateeja-sweets-pos/sales/{saleId} {
+      allow read, write: if isShopUser();
+    }
+
+    // No other collections or documents are accessible.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
