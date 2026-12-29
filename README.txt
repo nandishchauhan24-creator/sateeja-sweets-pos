@@ -1,25 +1,40 @@
-SATEEJA SWEETS POS — FIREBASE LIVE SYNC BUILD
+SATEEJA SWEETS POS — FINAL FEATURE BUILD
 
-Includes all existing billing, product management, sales reports, barcode label printing (A4 / 58mm / 80mm), and settings.
+Included
+- Existing sweets billing, product management, barcode label printing, GST settings and thermal receipt printing.
+- Firebase Authentication and live sync for catalogue, settings, restaurant tables and orders.
+- Optional per-product stock tracking: enable/disable tracking, opening stock, received stock, manual reduction/set, low-stock warning, and sale deduction.
+- Separate Restaurant POS: add tables, save multiple order rounds per table, combine all rounds into one final bill, and print only the final bill. No KOT printing.
+- Admin-only bill history, bill search/date filter, reprint and delete.
+- Append-only audit collection for stock adjustments and bill deletions.
 
-FIREBASE FEATURES
-- Firebase Authentication email/password shared shop login.
-- Same login can be used on multiple devices; no device approval or device registration.
-- Firestore live sync for products, shop settings, and sales/bills.
-- Existing local browser data is used to initialize the cloud database if the cloud shop document is empty.
-- Barcode labels continue to use the product SKU and can be reprinted any number of times.
+IMPORTANT FIREBASE SETUP
+1. Firebase Authentication > Sign-in method: enable Email/Password.
+2. Create a separate Firebase Authentication account for each staff member. Do not share the administrator password.
+3. Firestore > Rules: publish the supplied Sateeja-Sweets-Firebase-Rules.txt.
+4. Create the FIRST admin role document manually in Firestore (Console bypasses rules):
+   Collection path: shops / sateeja-sweets-pos / users / {ADMIN_AUTH_UID}
+   Fields: role = "admin" (string)
+   Get ADMIN_AUTH_UID from Firebase Authentication > Users.
+5. For each cashier, create:
+   shops / sateeja-sweets-pos / users / {CASHIER_AUTH_UID}
+   Fields: role = "cashier" (string)
+6. Sign in to the POS with each person's own email/password. Admin history is visible only to role=admin accounts. Cashiers can create bills but cannot read/delete bill history.
+7. Keep Firebase project authorized domain configured for the website's HTTPS hostname.
 
-SETUP REQUIRED BEFORE FIRST USE
-1. In Firebase Console, open Authentication > Sign-in method and enable Email/Password.
-2. Authentication > Users > Add user: create ONE shared shop login email and password. Use that same login on each POS device. Do not enable public sign-up in this app.
-3. Create a Cloud Firestore database (production mode is fine). Choose a region near India if available.
-4. Open Firestore Rules and paste the separate Sateeja-Sweets-Firebase-Rules.txt. Replace PASTE_AUTH_USER_UID_HERE with the UID shown for the shared login in Authentication > Users. Publish the rules.
-5. Host the site on HTTPS (GitHub Pages is fine). The Firebase Auth authorized domain must include the website hostname.
-6. Open the POS URL, sign in on the first device. Sign in using the same email/password on other devices.
+DATA MODEL
+- Shared catalogue, settings, table state and restaurant orders: shops/sateeja-sweets-pos/config/main
+- Bills: shops/sateeja-sweets-pos/sales/{billId}
+- Roles: shops/sateeja-sweets-pos/users/{uid}
+- Append-only audit: shops/sateeja-sweets-pos/audit/{auditId}
 
-IMPORTANT
-- Do not paste open/public Firestore rules. The supplied rules restrict access to the one shared Firebase Auth UID.
-- Keep the shared login password private. Anyone with it can access the shop data.
-- This app uses a shared shop login, not individual employee accounts or per-device approval.
-- On first cloud initialization, the local data from the first device is uploaded if the cloud main document does not exist. If the cloud is already initialized, cloud data takes precedence.
-- The Firebase web config is public client configuration; Firestore Rules and Auth protect the data. Never share service-account private keys.
+MIGRATION NOTES
+- Existing product/catalogue data in config/main is retained.
+- Existing sales remain in the sales collection. Admin access requires the new users/{uid} role document.
+- Existing single shared login will not automatically become admin. Add its UID as role=admin in Firestore Console.
+- If you use stock tracking, enable it per product and enter an accurate opening stock before selling.
+
+LIMITATIONS / OPERATIONS
+- This is a browser-based POS. The browser's print dialog/OS print service may still appear; a website cannot guarantee silent Bluetooth printing on every Android device.
+- Stock is synchronized through the shared POS config document. For high-volume simultaneous billing across many devices, a server-side transactional stock API is recommended to prevent race-condition overselling.
+- Restaurant orders are table-based and combine into one final bill. KOT is intentionally not included.

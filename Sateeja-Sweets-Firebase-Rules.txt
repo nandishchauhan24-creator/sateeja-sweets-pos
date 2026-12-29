@@ -1,24 +1,40 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Replace the placeholder with the UID of the ONE shared shop login
-    // shown in Firebase Console > Authentication > Users.
-    function isShopUser() {
-      return request.auth != null
-        && request.auth.uid == "PASTE_AUTH_USER_UID_HERE";
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn()
+        && get(/databases/$(database)/documents/shops/sateeja-sweets-pos/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    // Staff role documents: each user may read their own role. Admins can manage roles.
+    match /shops/sateeja-sweets-pos/users/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Shared POS configuration/catalogue. Any authenticated staff account can use it.
     match /shops/sateeja-sweets-pos/config/{docId} {
-      allow read, write: if isShopUser() && docId == "main";
+      allow read, write: if signedIn() && docId == 'main';
     }
 
+    // Cashiers can create bills but cannot read, edit, or delete bill history.
+    // Only users whose role document says admin can view or delete bills.
     match /shops/sateeja-sweets-pos/sales/{saleId} {
-      allow read, write: if isShopUser();
+      allow create: if signedIn();
+      allow read, delete: if isAdmin();
+      allow update: if false;
     }
 
-    // No other collections or documents are accessible.
-    match /{document=**} {
-      allow read, write: if false;
+    // Append-only audit records. Staff may create; only admins may read.
+    match /shops/sateeja-sweets-pos/audit/{auditId} {
+      allow create: if signedIn()
+        && request.resource.data.createdByUid == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
     }
+
+    match /{document=**} { allow read, write: if false; }
   }
 }
