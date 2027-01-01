@@ -38,3 +38,12 @@ LIMITATIONS / OPERATIONS
 - This is a browser-based POS. The browser's print dialog/OS print service may still appear; a website cannot guarantee silent Bluetooth printing on every Android device.
 - Stock is synchronized through the shared POS config document. For high-volume simultaneous billing across many devices, a server-side transactional stock API is recommended to prevent race-condition overselling.
 - Restaurant orders are table-based and combine into one final bill. KOT is intentionally not included.
+
+
+BARCODE + MENU UPDATE
+- Product Management now has an optional Existing Barcode field. Enter a barcode manually or use Scan barcode on a supported phone browser.
+- Billing supports USB/Bluetooth keyboard-wedge scanners: focus the search box, scan, and press Enter (most scanners send Enter automatically).
+- Phone camera scanning uses the browser BarcodeDetector API and requires HTTPS, camera permission, and a compatible browser (Chrome on Android is recommended).
+- Existing product barcode is used for barcode label printing; SKU is used when no separate barcode is saved.
+- The 133-item Sateeja menu catalogue is merged into the product list after cloud data loads. Existing product records are retained; matching product names are not duplicated.
+- Barcode values are stored in the existing products array. No Firestore rules/schema change is required for this update, provided current rules already permit the POS to update its products document.
